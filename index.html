@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador de Vida de un Teatrero</title>
+<style>
+    /* ================== PORTADA ================== */
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      transition: background-color 0.5s;
+    }
+
+    #portada {
+      background-color: black;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+      opacity: 1;
+      transition: transform 1s ease, opacity 1s ease;
+    }
+
+    .titulo {
+      font-family: 'Impact', 'Arial Black', sans-serif;
+      font-size: 80px;
+      color: black;
+      text-transform: uppercase;
+      text-align: center;
+      line-height: 1.2;
+      max-width: 90%;
+      text-shadow:
+        -3px -3px 0 #d170f2,
+         3px -3px 0 #d170f2,
+        -3px  3px 0 #d170f2,
+         3px  3px 0 #d170f2,
+         0px  0px 15px #d170f2;
+      animation: caerRebotar 1s ease-out forwards,
+                 temblor 0.3s infinite 1s;
+      position: relative;
+      z-index: 2;
+    }
+
+    .boton {
+      margin-top: 50px;
+      padding: 15px 40px;
+      font-size: 24px;
+      font-family: 'Arial Black', sans-serif;
+      background-color: black;
+      color: #d170f2;
+      border: 4px solid #d170f2;
+      border-radius: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      text-transform: uppercase;
+      text-align: center;
+      box-shadow:
+        -2px -2px 0 #d170f2,
+         2px -2px 0 #d170f2,
+        -2px  2px 0 #d170f2,
+         2px  2px 0 #d170f2,
+         0px  0px 10px #d170f2;
+      animation: caerRebotar 1s ease-out forwards,
+                 temblor 0.3s infinite 1s;
+      transition: transform 0.2s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .boton:hover {
+      transform: scale(1.05);
+    }
+
+    @keyframes caerRebotar {
+      0%   { transform: translateY(-200%); }
+      60%  { transform: translateY(30%); }
+      80%  { transform: translateY(-10%); }
+      100% { transform: translateY(0); }
+    }
+
+    @keyframes temblor {
+      0%   { transform: translateY(0) translateX(0); }
+      25%  { transform: translateY(-1px) translateX(1px); }
+      50%  { transform: translateY(0) translateX(0); }
+      75%  { transform: translateY(1px) translateX(-1px); }
+      100% { transform: translateY(0) translateX(0); }
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 0;
+    }
+
+    /* ================== JUEGO ================== */
+    .container {
+        background: white;
+        padding: 20px;
+        margin: 50px auto;
+        width: 50%;
+        border-radius: 10px;
+        box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+        display: none; /* inicio oculto */
+    }
+
+    .options button {
+        display: block;
+        margin: 10px auto;
+        padding: 10px;
+        width: 80%;
+        border: none;
+        background: #4CAF50;
+        color: white;
+        cursor: pointer;
+        border-radius: 5px;
+    }
+
+    .options button:hover { background: #45a049; }
+    .fade-out { opacity: 0; transition: opacity 1.0s ease-out; }
+    .consequence { font-weight: bold; color: black; margin-bottom: 10px; }
+
+    .footer {
+        font-family: 'Georgia', serif;
+        background: #f5f1f1;
+        color: #090303;
+        padding: 15px;
+        border-radius: 10px;
+        width: 60%;
+        margin: 30px auto;
+        box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .footer p { margin: 5px 0; font-size: 16px; font-style: italic; }
+
+    /* ================== MODO OSCURO ================== */
+    body.dark-mode {
+        background-color: #000;
+        color: white;
+    }
+
+    body.dark-mode .container { background-color: #1a1a1a; color: white; }
+    body.dark-mode .options button { background-color: #2185e9; color: black; }
+    body.dark-mode .options button:hover { background-color: #003366; }
+    body.dark-mode .footer { background-color: #333; color: white; }
+    body.dark-mode h1, body.dark-mode h2, body.dark-mode p { color: white; }
+
+    /* Centrar todo el contenido dentro de .container */
+.container {
+    text-align: center;
+}
+
+/* Imagen centrada con efecto hover */
+.container img {
+    display: block;
+    margin: 0 auto;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-radius: 1px; /* opcional */
+}
+
+.container img:hover {
+    transform: scale(1.2);
+    
+}
+
+
+
+/* Botones en fila */
+.button-group {
+    display: flex;
+    justify-content: center; /* centra horizontalmente */
+    gap: 15px; /* espacio entre botones */
+    margin-top: 15px;
+}
+
+.button-group button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Efecto hover para los botones */
+.button-group button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+}
+
+
+/* ================== MODALES ================== */
+.modal-content {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  width: 350px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  color: black;
+}
+
+/* ✅ En modo alternativo */
+body.dark-mode .modal-content {
+  background: #2c2c2c; /* gris oscuro */
+  color: white;
+}
+
+/* Botón dentro del modal */
+.modal-content button {
+  margin-top: 15px;
+  padding: 8px 20px;
+  border: none;
+  background: #4CAF50;
+  color: white;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+/* ✅ Botón azul en modo alternativo */
+body.dark-mode .modal-content button {
+  background: #2185e9;
+  color: white;
+}
+
+/* ====== BOTONES DE DIFICULTAD ====== */
+.button-group {
+  display: flex;
+  justify-content: center;
+  gap: 10px; /* espacio entre botones */
+}
+
+.button-group button {
+  background-color: #ddd;
+  color: black;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.3s, transform 0.2s;
+}
+
+.button-group button:hover {
+  background-color: #bbb;
+  transform: scale(1.05);
+}
+
+/* ✅ Cuando activas el alternativo (dark-mode) */
+body.dark-mode .button-group button {
+  background-color: #007bff; /* azul */
+  color: white;
+}
+
+body.dark-mode .button-group button:hover {
+  background-color: #0056b3; /* azul más oscuro */
+}
+
+/* Esquinas redondeadas para las imágenes dentro de .container */
+.container img {
+    border-radius: 15px; /* antes era 1px */
+}
+
+/* Esquinas un poco más redondeadas para los contenedores */
+.container {
+    border-radius: 15px; /* antes era 10px */
+}
+
+/* Esquinas redondeadas para los modales */
+.modal-content {
+    border-radius: 15px; /* antes era 10px */
+}
+
+/* Botones (tanto generales como en modales) */
+.button-group button,
+.modal-content button,
+.boton {
+    border-radius: 12px; /* unifica a un valor más suave */
+}
+
+
+/* ==== RESPONSIVE PARA CELULAR ==== */
+@media screen and (max-width: 768px) {
+  .container {
+    width: 90%; /* Se adapta al ancho de pantalla */
+    margin: 20px auto;
+    padding: 15px;
+  }
+
+  .container img {
+    width: 100%; /* Imagen ocupa todo el ancho disponible */
+    height: auto;
+  }
+
+  .titulo {
+    font-size: 40px; /* Texto más pequeño para celular */
+  }
+
+  .boton {
+    font-size: 18px;
+    padding: 10px 25px;
+  }
+
+  .button-group {
+    flex-direction: column; /* Botones uno debajo del otro */
+    gap: 10px;
+  }
+
+  .modal-content {
+    width: 90%;
+    max-width: 350px;
+  }
+}
+
+
+
+</style>
+</head>
+<body>
+
+<!-- ================== PORTADA ================== -->
+<div id="portada">
+  <div class="titulo">
+    SIMULADOR DE VIDA<br>DE UN TEATRERx
+  </div>
+  <a href="#" class="boton" id="boton-juego">Empezar Juego</a>
+  <canvas id="fuegosCanvas"></canvas>
+</div>
+
+<!-- ================== JUEGO ================== -->
+<!-- TODO: Todo el código del juego (el segundo código) se mantiene intacto -->
+<div class="container" id="intro">
+    <h1>Simulador de Vida de un teatrero</h1>
+    <img src="logo.jpg" alt="Descripción de la imagen" width="550" height="350">
+    <p>En este juego, tomarás decisiones clave en la vida de un teatrero, influyendo en su carrera, reputación y legado en el mundo del teatro. Cada elección afectará el rumbo de su trayectoria artística. ¿Lograrás el reconocimiento en los escenarios o quedarás en el anonimato? ¡Tú decides!</p>
+   
+   
+   <div class="button-group">
+    <button class="btn-start" onclick="showConfirmation()">Empezar</button>
+    <button class="btn-alt" onclick="toggleDarkMode()">Modo alternativo</button>
+    </div>
+</div>
+
+
+<!-- CONTENIDOS DEL JUEGO -->
+<div class="container" id="confirmation" style="display: none;">
+  
+    <h2>Tu vida como actor está a punto de empezar 
+        <br>¿Te sientes en confianza para comenzar este juego?</br><br>Escoge tu dificultad</br>
+    </h2>
+
+    <div class="button-group">
+  <button onclick="startGame('facil')">Fácil</button>
+  <button onclick="startGame('normal')">Normal</button>
+  <button onclick="startGame('dificil')">Difícil</button>
+</div>
+</div>
+
+<div class="container" id="game" style="display: none;">
+    <h2 id="consequence" class="consequence"></h2>
+    <div id="result"></div>
+    <p id="status"> Tienes $8000. Tu inspiración es fuerte.</p>
+    <div class="options" id="optionsContainer"></div>
+</div>
+
+<div class="footer">
+    <p>Programado por <strong>Christian Alfaro Romero</strong></p>
+    <p>Bajo pedido y en conjunto con <strong>ONIRISMOS</strong></p>
+</div>
+
+<!-- ================== SCRIPTS ================== -->
+<script>
+    /* ================== PORTADA ================== */
+    const canvas = document.getElementById('fuegosCanvas');
+    const ctx = canvas.getContext('2d');
+    let cw, ch;
+
+    function resizeCanvas() {
+      cw = canvas.width = window.innerWidth;
+      ch = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class Particle {
+      constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        const angle = Math.random() * 2 * Math.PI;
+        const speed = Math.random() * 6 + 2;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.alpha = 1;
+        this.color = color;
+        this.size = Math.random() * 2 + 2;
+      }
+      update() { this.x += this.vx; this.y += this.vy; this.vy += 0.05; this.alpha -= 0.015; }
+      draw(ctx) { ctx.globalAlpha = this.alpha; ctx.beginPath(); ctx.arc(this.x,this.y,this.size,0,Math.PI*2); ctx.fillStyle=this.color; ctx.fill(); ctx.globalAlpha=1; }
+      isAlive() { return this.alpha>0; }
+    }
+
+    let particles=[];
+    function createExplosion(x,y){
+      const colors=['#ff3c3c','#3cddff','#3cff3c','#fff83c','#ff3cff'];
+      const color=colors[Math.floor(Math.random()*colors.length)];
+      for(let i=0;i<40;i++){particles.push(new Particle(x,y,color));}
+    }
+
+    function animate(){
+      ctx.clearRect(0,0,cw,ch);
+      particles=particles.filter(p=>p.isAlive());
+      for(const p of particles){p.update();p.draw(ctx);}
+      requestAnimationFrame(animate);
+    }
+    animate();
+    setInterval(()=>{createExplosion(Math.random()*cw*0.8+cw*0.1, Math.random()*ch*0.5+ch*0.1);},1000);
+
+    /* ================== FUSIÓN: ANIMACIÓN PORTADA A JUEGO ================== */
+    document.getElementById('boton-juego').addEventListener('click', function(e){
+        e.preventDefault();
+        let portada = document.getElementById('portada');
+        portada.style.transform = 'translateX(-100vw)';
+        portada.style.opacity = '0';
+        setTimeout(()=>{ portada.style.display='none'; document.getElementById('intro').style.display='block'; }, 1000);
+    });
+
+    /* ================== JUEGO ================== */
+    // TODO: Copiar aquí todo el JS del juego del segundo código, sin modificaciones.
+let money = 8000;
+    let months = 0;
+    let works = 0;
+    let inspiration = "fuerte";
+
+    let allDecisions = [ 
+        { 
+            text: "Dirigir una obra de teatro", 
+            effect: () => {
+                money += 1000; 
+                
+                months += 1; 
+                if (Math.random() > 0.5) {
+                    works += 1; 
+                    return { 
+                        text: "La puesta en escena es un éxito y ganas reconocimiento.",
+                        image: "dirigirbuena.jpg"
+                    };
+                } else {
+                    return { 
+                        text: "La obra es un fracaso y pierdes credibilidad.",
+                        image: "dirigirmala.jpg"
+                    };
+                }
+            }, 
+            image: "director.jpg" 
+        },
+        { 
+            text: "Trabajar como técnico de teatro", 
+            effect: () => {
+                money += 1500; 
+                months += 1; 
+                if (Math.random() > 0.5) {
+                    return { 
+                        text: "El trabajo te deja sin energía para tus proyectos creativos.",
+                        image: "tecnicob.jpg"
+                    };
+                } else {
+                    return { 
+                        text: "El ambiente tóxico te desmotiva.",
+                        image: "tecnicom.jpg"
+                    };
+                }
+            }, 
+            image: "tecnico.png" 
+        },
+        { 
+            text: "Solicitar financiamiento para una obra", 
+            effect: () => {
+                let grant = Math.random() > 0.5 ? 2000 : 0;
+                money += grant; 
+                months += 1;
+                if (grant > 0) {
+                    return { 
+                        text: "Recibes fondos y puedes producir tu obra.",
+                        image: "solicitarb.jpg"
+                    };
+                } else {
+                    return { 
+                        text: "Tu solicitud fue rechazada y pierdes tiempo valioso.",
+                        image: "solicitarm.jpg"
+                    };
+                }
+            }, 
+            image: "finaciamiento.png" 
+        },
+        { 
+            text: "Viajar para estudiar nuevas técnicas", 
+            effect: () => {
+                if (money >= 1200) { 
+                    money -= 1200; 
+                    months += 1; 
+                    if (Math.random() > 0.5) {
+                        return { 
+                            text: "Aprendes nuevas formas de expresión escénica.",
+                            image: "viajarb.jpg"
+                        };
+                    } else {
+                        return { 
+                            text: "El curso fue decepcionante y no aprendiste nada útil.",
+                            image: "viajarm.jpg"
+                        };
+                    }
+                } else { 
+                    return { 
+                        text: "No tienes suficiente dinero para viajar.",
+                        image: "viajarm.jpg"
+                    }; 
+                }
+            }, 
+            image: "foto1.png" 
+        },
+        { 
+            text: "Dar clases de teatro", 
+            effect: () => {
+                money += 1000; 
+                months += 1; 
+                if (Math.random() > 0.5) {
+                    return { 
+                        text: "Enseñar te ayuda a perfeccionar tu arte.",
+                        image: "clasesb.jpg"
+                    };
+                } else {
+                    return { 
+                        text: "Tus alumnos no muestran interés y te frustras.",
+                        image: "clasesm.jpg"
+                    };
+                }
+            }, 
+            image: "profe.webp" 
+        },
+
+        {  
+            text: "Producir una obra de teatro independiente", 
+            effect: () => { 
+                if (works > 0) { 
+                    money += 3000; 
+                    works += 1; 
+                    months += 1; 
+                    if (Math.random() > 0.5) {
+                        return { 
+                            text: "Tu producción tiene un éxito moderado.",
+                            image: "6b.jpg"
+                        };
+                    } else {
+                        return { 
+                            text: "Los costos de producción se disparan y apenas recuperas la inversión.",
+                            image: "6m.jpg"
+                        };
+                    }
+                } else { 
+                    return { 
+                        text: "No tienes obras listas para producir.",
+                        image: "6m.jpg"
+                    }; 
+                } 
+            }, 
+            image: "obra2.jpg" 
+        },
+        { 
+            text: "Participar en un festival de teatro", 
+            effect: () => { 
+                let won = Math.random() > 0.5; 
+                if (won) { 
+                    money += 5000; 
+                    months += 1; 
+                    return { 
+                        text: "¡Tu obra destaca en el festival y ganas reconocimiento!",
+                        image: "7b.jpg"
+                    };
+                } else { 
+                    if (Math.random() > 0.5) {
+                        return { 
+                            text: "No fuiste seleccionado esta vez.",
+                            image: "7m.jpg"
+                        };
+                    } else {
+                        return { 
+                            text: "Un problema técnico arruina tu presentación y recibes críticas negativas.",
+                            image: "7m.jpg"
+                        };
+                    }
+                } 
+            }, 
+            image: "festival.png" 
+        },
+        { 
+            text: "Colaborar en una película como coach de actores", 
+            effect: () => { 
+                months += 1; 
+                let hired = Math.random() > 0.7; 
+                if (hired) { 
+                    money += 7000; 
+                    return { 
+                        text: "Tu experiencia en teatro es bien valorada y obtienes buenos ingresos.",
+                        image: "8b.jpg"
+                    };
+                } else { 
+                    if (Math.random() > 0.5) {
+                        return { 
+                            text: "No consigues un puesto en esta producción.",
+                            image: "8m.jpg"
+                        };
+                    } else {
+                        return { 
+                            text: "El equipo no toma en serio tus consejos y te ganas una mala reputación.",
+                            image: "8m.jpg"
+                        };
+                    }
+                } 
+            }, 
+            image: "colaborar.png" 
+        },
+        { 
+            text: "Subir una obra a internet", 
+            effect: () => { 
+                months += 1; 
+                let viral = Math.random() > 0.6; 
+                if (viral) { 
+                    money += 2500; 
+                    return { 
+                        text: "Tu obra se vuelve viral y ganas seguidores.",
+                        image: "9b.jpg"
+                    };
+                } else { 
+                    if (Math.random() > 0.5) {
+                        return { 
+                            text: "Pocas personas ven tu obra.",
+                            image: "9m.jpg"
+                        };
+                    } else {
+                        return { 
+                            text: "Tu obra recibe muchas críticas negativas y afecta tu reputación.",
+                            image: "9m.jpg"
+                        };
+                    }
+                } 
+            }, 
+            image: "web.webp" 
+        },
+
+        { 
+            text: "Escribir una nueva obra de teatro", 
+            effect: () => { 
+                months += 2; 
+                if (Math.random() > 0.5) {
+                    works += 1;
+                    return { 
+                        text: "Dedicas tiempo a escribir una historia cautivadora.",
+                        image: "10b.jpg"
+                    };
+                } else {
+                    return { 
+                        text: "Te bloqueas creativamente y la obra no avanza.",
+                        image: "10m.jpg"
+                    };
+                }
+            }, 
+            image: "escribir.jpg" 
+        },
+        { 
+            text: "Actuar en una obra de teatro", 
+            effect: () => { 
+                money += 2000; 
+                months += 1; 
+                if (Math.random() > 0.5) {
+                    works += 1;
+                    return { 
+                        text: "Tu actuación es bien recibida por el público.",
+                        image: "11m.jpg"
+                    };
+                } else {
+                    return { 
+                        text: "Olvidas tus líneas y la crítica te destroza.",
+                        image: "11b.jpg"
+                    };
+                }
+            }, 
+            image: "actuar.avif" 
+        },
+        { 
+            text: "Alquilar un teatro para tu obra", 
+            effect: () => { 
+                if (money >= 3000) { 
+                    money -= 3000; 
+                    months += 1; 
+                    if (Math.random() > 0.5) {
+                        return { 
+                            text: "Tienes un espacio para presentar tu obra.",
+                            image: "12b.jpg"
+                        };
+                    } else {
+                        return { 
+                            text: "El teatro tiene mala acústica y el público se queja.",
+                            image: "12m.jpg"
+                        };
+                    }
+                } else { 
+                    return { 
+                        text: "No tienes suficiente dinero para alquilar el teatro.",
+                        image: "12m.jpg"
+                    }; 
+                } 
+            }, 
+            image: "alquilar.avif" 
+        },
+        { 
+            text: "Buscar patrocinadores para tu obra", 
+            effect: () => { 
+                let sponsors = Math.random() > 0.5 ? 4000 : 0; 
+                money += sponsors; 
+                months += 1; 
+                if (sponsors > 0) {
+                    return { 
+                        text: "Conseguir patrocinadores te ayuda a financiar la producción.",
+                        image: "13b.jpg"
+                    };
+                } else {
+                    return { 
+                        text: "Uno de los patrocinadores te exige cambiar la obra y arruina tu visión artística.",
+                        image: "13m.jpg"
+                    };
+                }
+            }, 
+            image: "patrocinio.png" 
+        },
+        { 
+            text: "Trabajar en publicidad teatral", 
+            effect: () => { 
+                money += 1800; 
+                months += 1; 
+                if (Math.random() > 0.5) {
+                    works += 1;
+                    return { 
+                        text: "Aprendes a promocionar obras con eficacia.",
+                        image: "14b.jpg"
+                    };
+                } else {
+                    return { 
+                        text: "El equipo de producción ignora tus sugerencias y la campaña falla.",
+                        image: "14m.jpg"
+                    };
+                }
+            }, 
+            image: "publicidad1.jpg" 
+        },
+        { 
+            text: "Hacer voluntariado en un teatro comunitario", 
+            effect: () => { 
+                months += 1; 
+                if (Math.random() > 0.5) {
+                    return { 
+                        text: "Conectas con la comunidad y haces nuevas relaciones.",
+                        image: "15b.jpg"
+                    };
+                } else {
+                    return { 
+                        text: "El teatro carece de recursos y las condiciones de trabajo son frustrantes.",
+                        image: "15m.jpg"
+                    };
+                }
+            } 
+        },
+        {
+            text: "Organizar una lectura dramatizada", 
+            effect: () => { 
+                months += 1; 
+                if (Math.random() > 0.5) {
+                    return { 
+                        text: "Tu obra recibe buenos comentarios en la lectura.",
+                        image: "16b.jpg"
+                    };
+                } else {
+                    return { 
+                        text: "La audiencia no está muy interesada y la lectura no tiene éxito.",
+                        image: "16m.jpg"
+                    };
+                }
+            }, 
+            image: "lectura1.avif"
+        },
+        { 
+            text: "Crear un curso online de teatro", 
+            effect: () => { 
+                money += 3000; 
+                months += 2; 
+                if (Math.random() > 0.5) {
+                    return { 
+                        text: "El curso tiene buena aceptación y genera ingresos.",
+                        image: "17b.jpg"
+                    };
+                } else {
+                    return { 
+                        text: "El curso no atrae estudiantes y no genera los ingresos esperados.",
+                        image: "17m.jpg"
+                    };
+                }
+            }, 
+            image: "curso.avif"
+        },
+        { 
+            text: "Asistir a un taller de dramaturgia", 
+            effect: () => { 
+                if (money >= 800) { 
+                    money -= 800; 
+                    months += 1; 
+                    if (Math.random() > 0.5) {
+                        return { 
+                            text: "Aprendes técnicas valiosas para escribir mejores guiones.",
+                            image: "18b.jpg"
+                        };
+                    } else {
+                        return { 
+                            text: "El taller no cumplió tus expectativas y no aprendes lo que esperabas.",
+                            image: "18m.jpg"
+                        };
+                    }
+                } else { 
+                    return { 
+                        text: "No tienes dinero suficiente para pagar el taller.",
+                        image: "18m.jpg"
+                    }; 
+                } 
+            }, 
+            image: "drama.png"
+        },
+
+        {
+            text: "Proponer una obra en un teatro reconocido", 
+            effect: () => { 
+                let accepted = Math.random() > 0.6; 
+                works += 1;
+                months += 1; 
+                if (accepted) {
+                    return { 
+                        text: "Tu obra es aceptada y programada para presentarse.",
+                        image: "19b.jpg"
+                    };
+                } else {
+                    return { 
+                        text: "Tu propuesta es rechazada por el teatro.",
+                        image: "19m.jpg"
+                    };
+                }
+            }, 
+            image: "propuesta.png"
+        },
+        { 
+            text: "Vender guiones a productoras", 
+            effect: () => { 
+                let sale = Math.random() > 0.4 ? 5000 : 0; 
+                money += sale; 
+                months += 1; 
+                if (sale > 0) {
+                    return { 
+                        text: "Vendiste un guion y obtuviste buenos ingresos.",
+                        image: "20b.jpg"
+                    };
+                } else {
+                    return { 
+                        text: "Las productoras no están interesadas en tus guiones.",
+                        image: "20m.jpg"
+                    };
+                }
+            }, 
+            image: "guion.jpg"
+        },
+        { 
+            text: "Hacer una gira con tu obra", 
+            effect: () => { 
+                if (money >= 5000) { 
+                    money -= 5000; 
+                    months += 2; 
+                    if (Math.random() > 0.5) {
+                        works += 1;
+                        return { 
+                            text: "La gira fue exitosa y ganaste reconocimiento.",
+                            image: "21b.jpg"
+                        };
+                    } else {
+                        return { 
+                            text: "La gira no tuvo el éxito esperado y perdiste dinero.",
+                            image: "21m.jpg"
+                        };
+                    }
+                } else { 
+                    return { 
+                        text: "No tienes suficiente dinero para financiar la gira.",
+                        image: "21m.jpg"
+                    }; 
+                } 
+            }, 
+            image: "gira.png"
+        },
+        { 
+            text: "Iniciar una compañía teatral", 
+            effect: () => { 
+                if (money >= 10000) { 
+                    money -= 10000; 
+                    months += 3; 
+                    if (Math.random() > 0.5) {
+                        return { 
+                            text: "Formaste una compañía y comienzas a trabajar en nuevos proyectos.",
+                            image: "22b.jpg"
+                        };
+                    } else {
+                        return { 
+                            text: "La compañía no consigue los fondos suficientes y fracasas en el intento.",
+                            image: "22m.jpg"
+                        };
+                    }
+                } else { 
+                    return { 
+                        text: "No tienes los fondos suficientes para iniciar la compañía.",
+                        image: "22m.jpg"
+                    }; 
+                } 
+            }, 
+            image: "compania.png"
+        },
+        { 
+            text: "Participar en un reality show de actuación", 
+            effect: () => { 
+                let success = Math.random() > 0.5; 
+                months += 1; 
+                if (success) {
+                    return { 
+                        text: "Te vuelves popular y consigues nuevas oportunidades.",
+                        image: "23b.jpg"
+                    };
+                } else {
+                    return { 
+                        text: "El reality show no mejora tu carrera.",
+                        image: "23m.jpg"
+                    };
+                }
+            }, 
+            image: "reality.avif"
+        },
+        { 
+            text: "Dibujar bocetos de escenografía", 
+            effect: () => { 
+                months += 1; 
+                if (Math.random() > 0.5) {
+                    return { 
+                        text: "Creas diseños innovadores para futuras producciones.",
+                        image: "24b.jpg"
+                    };
+                } else {
+                    return { 
+                        text: "Tus bocetos no cumplen con las expectativas y no son tomados en cuenta.",
+                        image: "24m.jpg"
+                    };
+                }
+            }, 
+            image: "bocetos.png"
+        },
+        { 
+            text: "Hacer networking con directores de teatro", 
+            effect: () => { 
+                months += 1; 
+                if (Math.random() > 0.5) {
+                    return { 
+                        text: "Haces conexiones valiosas que pueden ayudarte en el futuro.",
+                        image: "25b.jpg"
+                    };
+                } else {
+                    return { 
+                        text: "No logras hacer conexiones importantes durante el evento.",
+                        image: "25m.jpg"
+                    };
+                }
+            }, 
+            image: "net.png"
+        },
+        { 
+            text: "Publicar un libro sobre dirección teatral", 
+            effect: () => { 
+                money += 3500; 
+                months += 3; 
+                if (Math.random() > 0.5) {
+                    return { 
+                        text: "El libro tiene éxito entre los amantes del teatro.",
+                        image: "26b.jpg"
+                    };
+                } else {
+                    return { 
+                        text: "El libro no tiene la recepción esperada y las ventas son bajas.",
+                        image: "26m.jpg"
+                    };
+                }
+            }, 
+            image: "libro.png"
+        },
+        { 
+            text: "Pedir un préstamo para una producción", 
+            effect: () => { 
+                money += 8000; 
+                months += 1; 
+                if (Math.random() > 0.5) {
+                    return { 
+                        text: "Obtienes el préstamo, pero deberás devolverlo.",
+                        image: "27b.jpg"
+                    };
+                } else {
+                    return { 
+                        text: "El préstamo es rechazado debido a tu historial financiero.",
+                        image: "27m.jpg"
+                    };
+                }
+            }, 
+            image: "dinero.avif"
+        },
+        { 
+            text: "Dirigir una obra en el extranjero", 
+            effect: () => { 
+                if (money >= 6000) { 
+                    money -= 6000; 
+                    months += 2; 
+                    if (Math.random() > 0.5) {
+                        works += 1;
+                        return { 
+                            text: "Tu experiencia internacional te abre nuevas puertas.",
+                            image: "28b.jpg"
+                        };
+                    } else {
+                        return { 
+                            text: "La obra no tiene éxito en el extranjero y enfrentas pérdidas.",
+                            image: "28m.jpg"
+                        };
+                    }
+                } else { 
+                    return { 
+                        text: "No tienes dinero suficiente para el viaje.",
+                        image: "28m.jpg"
+                    }; 
+                } 
+            }, 
+            image: "extranjero.webp"
+        }
+    ];
+
+    let availableDecisions = [...allDecisions];
+    let usedDecisions = [];
+
+    function showConfirmation() {
+        document.getElementById("intro").style.display = "none";
+        document.getElementById("confirmation").style.display = "block";
+    }
+
+    let selectedDifficulty = null;
+    let difficultyRates = {
+        facil: 25,
+        normal: 50,
+        dificil: 70
+    };
+
+    function startGame(dificultad) {
+        selectedDifficulty = dificultad;
+
+        let modal = document.getElementById("difficultyModal");
+        let title = document.getElementById("difficultyTitle");
+        let text = document.getElementById("difficultyText");
+
+        if (dificultad === "facil") {
+            title.innerText = "Modo Fácil";
+            text.innerText = "En la jugabilidad fácil hay un 25% de dificultad con las respuestas negativas.";
+        } else if (dificultad === "normal") {
+            title.innerText = "Modo Normal";
+            text.innerText = "En la jugabilidad normal hay un 50% de dificultad con las respuestas negativas.";
+        } else if (dificultad === "dificil") {
+            title.innerText = "Modo Difícil";
+            text.innerText = "En la jugabilidad difícil hay un 70% de dificultad con las respuestas negativas.";
+        }
+
+        modal.style.display = "flex";
+    }
+
+    function confirmDifficulty() {
+        document.getElementById("difficultyModal").style.display = "none";
+        document.getElementById("confirmation").style.display = "none";
+        document.getElementById("game").style.display = "block";
+        money = 8000; // reinicia dinero
+        months = 0;
+        works = 0;
+        updateOptions();
+        updateStatus();
+    }
+
+    function updateStatus() {
+        // ✅ chequeo de bancarrota
+        if (money <= 0) {
+            showGameOver();
+            return;
+        }
+        document.getElementById("status").innerText = `Tienes $${money}. Has sobrevivido ${months} meses y obras participadas ${works}.`;
+    }
+
+    function updateOptions() {
+        let container = document.getElementById("optionsContainer");
+        container.innerHTML = "";
+
+        if (usedDecisions.length === allDecisions.length) {
+            usedDecisions = [];
+        }
+
+        let availableChoices = allDecisions.filter(option => !usedDecisions.includes(option));
+        let selectedOptions = [];
+        while (selectedOptions.length < 4 && availableChoices.length > 0) {
+            let randomIndex = Math.floor(Math.random() * availableChoices.length);
+            let selectedOption = availableChoices[randomIndex];
+            if (!selectedOptions.includes(selectedOption)) {
+                selectedOptions.push(selectedOption);
+                usedDecisions.push(selectedOption);
+            }
+        }
+
+        selectedOptions.forEach(option => {
+            let button = document.createElement("button");
+            button.innerText = option.text;
+            button.onclick = () => selectOption(option);
+            container.appendChild(button);
+        });
+    }
+
+    function selectOption(option) {
+        document.getElementById("game").classList.add("fade-out");
+        setTimeout(() => {
+            document.getElementById("game").classList.remove("fade-out");
+
+            let failRate = difficultyRates[selectedDifficulty] / 100; 
+            let isBad = Math.random() < failRate;  
+            let consequence = option.effect();
+
+            if (typeof consequence === "string") {
+                consequence = { text: consequence, image: option.image || "" };
+            }
+
+            let penalty = 0;
+            if (selectedDifficulty === "facil") penalty = 1000;
+            else if (selectedDifficulty === "normal") penalty = 2000;
+            else if (selectedDifficulty === "dificil") penalty = 4000;
+
+            if (isBad) {
+                consequence.text = "Las cosas no salieron bien esta vez.";
+                money -= penalty; 
+            } else {
+                consequence.text = "¡Buena decisión! Todo salió a tu favor.";
+            }
+
+            document.getElementById("consequence").innerText = consequence.text;
+            let resultContainer = document.getElementById("result");
+            resultContainer.innerHTML = `
+                <img src="${consequence.image}" alt="Imagen de la consecuencia" width="520" height="420">
+            `;
+
+            updateOptions();
+            updateStatus();
+        }, 500);
+    }
+
+    function toggleDarkMode() {
+        document.body.classList.toggle("dark-mode");
+    }
+
+    // ✅ Nuevo: función para mostrar pantalla de derrota
+    function showGameOver() {
+        document.getElementById("game").style.display = "none";
+        document.getElementById("gameOverModal").style.display = "flex";
+    }
+
+    // ✅ Nuevo: función para reiniciar al menú de dificultad
+    function restartGame() {
+        document.getElementById("gameOverModal").style.display = "none";
+        document.getElementById("confirmation").style.display = "block";
+    }
+
+
+</script>
+
+<!-- Modal de dificultad -->
+<div id="difficultyModal" 
+     style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; 
+            background:rgba(0,0,0,0.6); align-items:center; justify-content:center;">
+
+    <div class="modal-content">
+        <h3 id="difficultyTitle"></h3>
+        <p id="difficultyText"></p>
+        <button onclick="confirmDifficulty()">Empezar</button>
+    </div>
+</div>
+
+<!-- Modal de derrota -->
+<div id="gameOverModal" 
+     style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+            background:rgba(0,0,0,0.6); align-items:center; justify-content:center;">
+    <div class="modal-content" style="width:400px;">
+        <h2>💀 Has perdido el juego</h2>
+        <p>HAS LLEGADO A LA BANCARROTA.</p>
+        <p>Fotografías de archivo por: Dolores Robles, Alain Flores, Valeria Silva, Blenda y Alejandro Muciño.</p>
+        <button onclick="restartGame()">Volver a empezar</button>
+    </div>
+</div>
+
+
+</body>
+</html>
